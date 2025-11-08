@@ -1,0 +1,21 @@
+Breed,Country/Region,Ideal Temp Range,Climate Type,Animal Type,Survival Risk,Milk Productivity,Avg Production (L/day)
+Murrah,"Haryana, Punjab",18.0–38.0°C,Tropical,Buffalo,Low,High,8–16 L/day
+Jaffarabadi,Gujarat,20.0–40.0°C,Tropical,Buffalo,Low,High,10–15 L/day
+Surti,Gujarat,20.0–38.0°C,Tropical,Buffalo,Low,Medium,5–8 L/day
+Mehsana,Gujarat,18.0–37.0°C,Tropical,Buffalo,Low,High,8–12 L/day
+Nagpuri,Maharashtra,18.0–40.0°C,Semi-Arid,Buffalo,Moderate,Medium,4–6 L/day
+Banni (Kachchhi),"Kutch, Gujarat",22.0–45.0°C,Arid,Buffalo,Very Low,High,8–12 L/day
+Pandharpuri,Maharashtra,20.0–40.0°C,Semi-Arid,Buffalo,Moderate,Medium,6–8 L/day
+Nili-Ravi,Punjab (India & Pakistan),15.0–38.0°C,Tropical,Buffalo,Low,High,10–15 L/day
+Todi,Uttar Pradesh,18.0–36.0°C,Tropical,Buffalo,Moderate,Medium,5–7 L/day
+Bhadawari,"Uttar Pradesh, Madhya Pradesh",20.0–40.0°C,Tropical,Buffalo,Moderate,Medium,4–6 L/day
+Kundi,Punjab (Pakistan),18.0–38.0°C,Tropical,Buffalo,Low,High,8–12 L/day
+Sambalpuri,Odisha,22.0–42.0°C,Tropical,Buffalo,Low,Medium,5–7 L/day
+Chilika,Odisha,22.0–42.0°C,Tropical,Buffalo,Low,Medium,4–6 L/day
+Toda,Tamil Nadu,10.0–28.0°C,Hilly,Buffalo,Moderate,Medium,5–8 L/day
+Kalahandi,Odisha,22.0–40.0°C,Tropical,Buffalo,Low,Medium,4–6 L/day
+Assam Buffalo,Assam,20.0–38.0°C,Tropical,Buffalo,Low,Medium,5–8 L/day
+Palamau,Jharkhand,20.0–38.0°C,Tropical,Buffalo,Moderate,Medium,4–7 L/day
+Godavari,Andhra Pradesh,20.0–40.0°C,Tropical,Buffalo,Low,High,8–10 L/day
+Kheda,Gujarat,18.0–38.0°C,Tropical,Buffalo,Low,High,6–9 L/day
+Marathwadi,Maharashtra,20.0–40.0°C,Semi-Arid,Buffalo,Moderate,Medium,6–8 L/day

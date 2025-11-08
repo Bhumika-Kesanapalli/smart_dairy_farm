@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐄 Smart Dairy Farm Dashboard</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="dashboard-header">
+            <h1 class="text-center mb-2">🐄 Smart Dairy Farm Dashboard</h1>
+            <p class="text-center text-white-50 mb-4">Real-time Monitoring & Intelligent Climate Control</p>
+        </div>
+
+        <!-- System Status Banner -->
+        <div class="card status-banner mb-4">
+            <div class="card-body py-3">
+                <div class="row text-center g-3">
+                    <div class="col-md-4">
+                        <div class="status-item">
+                            <span class="status-icon">🔌</span>
+                            <span class="badge badge-status" id="arduinoStatus">Arduino: Checking...</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="status-item">
+                            <span class="status-icon">🤖</span>
+                            <span class="badge badge-status" id="modelStatus">ML Models: Checking...</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="status-item">
+                            <span class="status-icon">💾</span>
+                            <span class="badge badge-status" id="dbStatus">Database: Checking...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Breed Selection Section -->
+        <div class="card breed-selection-card mb-4">
+            <div class="card-header">
+                <div class="d-flex align-items-center">
+                    <span class="header-icon">🐮</span>
+                    <h5 class="mb-0">Breed Selection & Configuration</h5>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center mb-3">
+                    <div class="col-md-6">
+                        <label for="breedSelect" class="form-label fw-bold mb-2">
+                            <span class="label-icon">🎯</span> Select Buffalo Breed:
+                        </label>
+                        <select class="form-select form-select-lg breed-selector" id="breedSelect" onchange="selectBreed()">
+                            <option value="">-- Choose Your Breed --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="alert alert-gradient mb-0">
+                            <div class="alert-icon">⚠️</div>
+                            <div>
+                                <strong>Important Notice:</strong>
+                                <p class="mb-0 mt-1">Selecting a breed will automatically optimize temperature and humidity thresholds for breed-specific climate control.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Breed Info Display -->
+                <div id="breedInfo" class="breed-info-container" style="display: none;">
+                    <hr class="divider">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="info-card info-card-primary">
+                                <div class="info-header">
+                                    <span class="info-icon">📍</span>
+                                    <h6>Breed Information</h6>
+                                </div>
+                                <div class="info-body">
+                                    <div class="info-item">
+                                        <span class="label">Name:</span>
+                                        <span class="value" id="breedName">--</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="label">Region:</span>
+                                        <span class="value" id="breedRegion">--</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="label">Climate:</span>
+                                        <span class="value" id="breedClimate">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-card info-card-success">
+                                <div class="info-header">
+                                    <span class="info-icon">🌡️</span>
+                                    <h6>Temperature Requirements</h6>
+                                </div>
+                                <div class="info-body">
+                                    <div class="info-item">
+                                        <span class="label">Ideal Range:</span>
+                                        <span class="value" id="breedTempRange">--</span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="label">Milk Production:</span>
+                                        <span class="value" id="breedMilk">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="info-card info-card-warning">
+                                <div class="info-header">
+                                    <span class="info-icon">⚙️</span>
+                                    <h6>Active Relay Thresholds</h6>
+                                </div>
+                                <div class="info-body">
+                                    <div class="threshold-item">
+                                        <span class="label">High Temp (Mist ON):</span>
+                                        <span class="badge badge-danger" id="thresholdHigh">--</span>
+                                    </div>
+                                    <div class="threshold-item">
+                                        <span class="label">Low Temp (Heater ON):</span>
+                                        <span class="badge badge-primary" id="thresholdLow">--</span>
+                                    </div>
+                                    <div class="threshold-item">
+                                        <span class="label">High Humidity (Fan ON):</span>
+                                        <span class="badge badge-info" id="thresholdHumidity">--</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Control Mode Selection -->
+        <div class="card mode-control-card mb-4">
+            <div class="card-body text-center py-4">
+                <h5 class="mb-3">
+                    <span class="mode-label-icon">🎛️</span> Control Mode
+                </h5>
+                <div class="btn-group mode-toggle" role="group">
+                    <button type="button" class="btn btn-mode btn-auto active" id="btnAutoMode" onclick="setMode('auto')">
+                        <span class="btn-icon">🤖</span>
+                        <span class="btn-text">Auto Mode</span>
+                    </button>
+                    <button type="button" class="btn btn-mode btn-manual" id="btnManualMode" onclick="setMode('manual')">
+                        <span class="btn-icon">👆</span>
+                        <span class="btn-text">Manual Mode</span>
+                    </button>
+                </div>
+                <p class="mode-description mt-3 mb-0" id="modeDescription">
+                    <span class="desc-icon">✨</span> System automatically controls devices based on sensor readings
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Current Readings -->
+            <div class="col-lg-6">
+                <div class="card readings-card">
+                    <div class="card-header">
+                        <span class="header-icon">📊</span> Current Readings
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3 text-center">
+                            <div class="col-6">
+                                <div class="metric-card metric-temp">
+                                    <div class="metric-icon">🌡️</div>
+                                    <h6 class="metric-label">Temperature</h6>
+                                    <h2 class="metric-value" id="currentTemp">--</h2>
+                                    <small class="metric-unit">°C</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="metric-card metric-humidity">
+                                    <div class="metric-icon">💧</div>
+                                    <h6 class="metric-label">Humidity</h6>
+                                    <h2 class="metric-value" id="currentHum">--</h2>
+                                    <small class="metric-unit">%</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="metric-card metric-thi">
+                                    <div class="metric-icon">📈</div>
+                                    <h6 class="metric-label">THI Index</h6>
+                                    <h2 class="metric-value" id="currentTHI">--</h2>
+                                    <small class="metric-unit">Index</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="metric-card metric-comfort" id="comfortStatus">
+                                    <div class="metric-icon">😊</div>
+                                    <h6 class="metric-label">Comfort Status</h6>
+                                    <h4 class="comfort-value" id="comfortText">--</h4>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Device Status -->
+                <div class="card devices-card">
+                    <div class="card-header">
+                        <span class="header-icon">🎛️</span> Device Status & Controls
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-4">
+                                <div class="device-card">
+                                    <div class="device-indicator device-off" id="mistIndicator">
+                                        <span class="device-icon">💦</span>
+                                        <span class="device-name">Mist Maker</span>
+                                        <span class="device-status" id="mistStatus">OFF</span>
+                                    </div>
+                                    <button class="btn control-btn btn-mist" id="mistBtn" onclick="toggleRelay('mist')" disabled>
+                                        <span class="btn-icon">🔄</span> Turn ON
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="device-card">
+                                    <div class="device-indicator device-off" id="fanIndicator">
+                                        <span class="device-icon">🌀</span>
+                                        <span class="device-name">Exhaust Fan</span>
+                                        <span class="device-status" id="fanStatus">OFF</span>
+                                    </div>
+                                    <button class="btn control-btn btn-fan" id="fanBtn" onclick="toggleRelay('fan')" disabled>
+                                        <span class="btn-icon">🔄</span> Turn ON
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="device-card">
+                                    <div class="device-indicator device-off" id="heaterIndicator">
+                                        <span class="device-icon">🔥</span>
+                                        <span class="device-name">Heater Coil</span>
+                                        <span class="device-status" id="heaterStatus">OFF</span>
+                                    </div>
+                                    <button class="btn control-btn btn-heater" id="heaterBtn" onclick="toggleRelay('heater')" disabled>
+                                        <span class="btn-icon">🔄</span> Turn ON
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-auto-logic mt-4 mb-0" id="autoLogicInfo">
+                            <div class="alert-icon">ℹ️</div>
+                            <div class="alert-content">
+                                <strong>Auto Control Logic (Default):</strong>
+                                <div class="logic-list">
+                                    <div class="logic-item">
+                                        <span class="device-badge badge-mist">Mist</span>
+                                        <span>ON if Temp > 34°C</span>
+                                    </div>
+                                    <div class="logic-item">
+                                        <span class="device-badge badge-fan">Fan</span>
+                                        <span>ON if Humidity > 80%, OFF if Temp < 30°C</span>
+                                    </div>
+                                    <div class="logic-item">
+                                        <span class="device-badge badge-heater">Heater</span>
+                                        <span>ON if Temp < 30°C</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Next Hour Predictions -->
+            <div class="col-lg-6">
+                <div class="card predictions-card">
+                    <div class="card-header">
+                        <span class="header-icon">🔮</span> Next Hour Predictions (ML Models)
+                    </div>
+                    <div class="card-body">
+                        <canvas id="predictionChart"></canvas>
+                        <div class="row g-3 mt-3">
+                            <div class="col-6">
+                                <div class="prediction-box prediction-temp">
+                                    <div class="prediction-icon">🌡️</div>
+                                    <div class="prediction-label">Predicted Temp</div>
+                                    <h3 class="prediction-value" id="predTemp">--</h3>
+                                    <small class="prediction-unit">°C</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="prediction-box prediction-hum">
+                                    <div class="prediction-icon">💧</div>
+                                    <div class="prediction-label">Predicted Humidity</div>
+                                    <h3 class="prediction-value" id="predHum">--</h3>
+                                    <small class="prediction-unit">%</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historical Charts -->
+        <div class="row g-4 mt-2">
+            <div class="col-lg-4">
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <span class="header-icon">📈</span> Temperature History
+                    </div>
+                    <div class="card-body">
+                        <canvas id="tempChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <span class="header-icon">📈</span> Humidity History
+                    </div>
+                    <div class="card-body">
+                        <canvas id="humChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <span class="header-icon">📈</span> THI History
+                    </div>
+                    <div class="card-body">
+                        <canvas id="thiChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Breed Compatibility Table -->
+        <div class="card breed-table-card mt-4 mb-4">
+            <div class="card-header">
+                <span class="header-icon">🐮</span> Breed × Region Compatibility Analysis
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table breed-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Breed</th>
+                                <th>Country/Region</th>
+                                <th>Ideal Temp Range</th>
+                                <th>Climate Type</th>
+                                <th>Animal Type</th>
+                                <th>Survival Risk</th>
+                                <th>Milk Productivity</th>
+                                <th>Avg Production</th>
+                            </tr>
+                        </thead>
+                        <tbody id="breedTableBody">
+                            <tr><td colspan="8" class="text-center py-4"><div class="loading-spinner"></div> Loading breed data...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
